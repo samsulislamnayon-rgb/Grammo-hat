@@ -142,6 +142,42 @@ p.style.display=p.innerText.toLowerCase().includes(value)?'block':'none';
 </script>
 
 </body>
+
+<section class="seller-section">
+  <h2>🛍️ আপনার পণ্য বিক্রি করুন</h2>
+  <form id="sellerForm">
+    <label>বিক্রেতার নাম</label>
+    <input type="text" placeholder="আপনার নাম" required>
+
+    <label>মোবাইল নম্বর</label>
+    <input type="tel" placeholder="01XXXXXXXXX" required>
+
+    <label>পণ্যের নাম</label>
+    <input type="text" placeholder="যেমন: দেশি মুরগি" required>
+
+    <label>পণ্যের বিভাগ</label>
+    <select required>
+      <option value="">বিভাগ নির্বাচন করুন</option>
+      <option>কৃষিপণ্য</option>
+      <option>শাকসবজি</option>
+      <option>গরু ও মহিষ</option>
+      <option>ছাগল ও ভেড়া</option>
+      <option>হাঁস-মুরগি</option>
+      <option>মাছ</option>
+      <option>দুধ ও ডিম</option>
+      <option>অন্যান্য</option>
+    </select>
+
+    <label>দাম (টাকা)</label>
+    <input type="number" placeholder="পণ্যের দাম" required>
+
+    <label>বিস্তারিত</label>
+    <textarea placeholder="পণ্যের বিবরণ লিখুন"></textarea>
+
+    <button type="submit">পণ্য জমা দিন</button>
+  </form>
+</section>
+
 </html>
 <section class="categories">
   <h2>আমাদের পণ্যের বিভাগ</h2>
