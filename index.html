@@ -3,195 +3,417 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>গ্রাম্য হাট | Grammo Hat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>গ্রাম্য হাট | সিংগাইর</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f5f8f3;color:#243324}
-header{background:#176b38;color:white;padding:20px 15px;text-align:center}
+body{margin:0;background:#f4f8f2;color:#263b2b;font-family:Arial,sans-serif}
+header{background:#176b38;color:white;text-align:center;padding:22px}
 header h1{margin:0;font-size:30px}
-header p{margin:8px 0 0}
-nav{background:#fff;padding:13px;text-align:center;box-shadow:0 2px 5px #ddd}
-nav a{color:#176b38;text-decoration:none;margin:0 9px;font-weight:bold}
-.hero{padding:35px 18px;text-align:center;background:#e0f2df}
-.hero h2{font-size:25px;color:#176b38}
-.hero p{line-height:1.8}
-.search{width:90%;max-width:500px;padding:13px;border:1px solid #bbb;border-radius:8px;font-size:16px}
-h2.section{text-align:center;color:#176b38;margin-top:30px}
-.categories{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:15px}
-.categories button{padding:11px 16px;border:0;border-radius:20px;background:#dcefdc;color:#176b38;font-weight:bold}
-.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px;padding:15px}
-.product{background:white;border-radius:12px;padding:16px;text-align:center;box-shadow:0 2px 8px #ddd}
-.product .emoji{font-size:43px}
-.product h3{margin:10px 0}
+nav{background:white;padding:13px;text-align:center;position:sticky;top:0}
+nav a,nav button{margin:5px;color:#176b38;text-decoration:none;font-weight:bold;border:0;background:none}
+.hero{text-align:center;background:#e2f1df;padding:30px 12px}
+.hero h2{color:#176b38}
+input,select,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:7px;font-size:16px}
+button{cursor:pointer}
+.btn{background:#176b38;color:white;border:0;border-radius:7px;padding:11px 16px}
+.section{text-align:center;color:#176b38;margin-top:25px}
+.categories{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px}
+.categories button{border:0;background:#dcefdc;color:#176b38;border-radius:20px;padding:10px 14px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px;padding:12px}
+.product,.panel{background:white;padding:13px;border-radius:12px;box-shadow:0 2px 7px #ddd}
+.product{text-align:center}
+.product img{width:100%;height:145px;object-fit:cover;border-radius:9px}
+.placeholder{height:145px;display:grid;place-items:center;font-size:55px;background:#e9f1e7;border-radius:9px}
 .price{color:#16813e;font-weight:bold}
-.product button{background:#176b38;color:white;border:0;padding:10px 15px;border-radius:7px}
-.info{background:#e4f0e4;padding:25px 15px;text-align:center;line-height:2}
+.panel{margin:15px;padding:16px}
+.hidden{display:none}
+.admin-item{padding:10px;border-bottom:1px solid #ddd}
+.admin-item button{margin:4px}
+.info{padding:25px;text-align:center;background:#e2f1df;margin-top:25px}
 footer{background:#14552f;color:white;text-align:center;padding:20px}
+small{color:#666}
 </style>
 </head>
 <body>
 
 <header>
 <h1>🌾 গ্রাম্য হাট</h1>
-<p>Grammo Hat – সিংগাইরের মানুষের নিজস্ব অনলাইন বাজার</p>
+<p>সিংগাইরের মানুষের নিজস্ব অনলাইন বাজার</p>
 </header>
 
 <nav>
 <a href="#home">হোম</a>
-<a href="#products">পণ্য</a>
 <a href="#categories">বিভাগ</a>
-<a href="#contact">যোগাযোগ</a>
+<a href="#products">পণ্য</a>
+<button onclick="toggleAdmin()">🔐 অ্যাডমিন</button>
 </nav>
 
 <section class="hero" id="home">
 <h2>সিংগাইরের পণ্য, সবার হাতের নাগালে</h2>
-<p>কৃষক ও স্থানীয় বিক্রেতাদের পণ্য সরাসরি পৌঁছে যাবে ক্রেতার কাছে।</p>
-<input class="search" id="search" placeholder="পণ্যের নাম লিখে খুঁজুন..." oninput="filterProducts()">
+<p>কৃষকের পণ্য সরাসরি ক্রেতার কাছে</p>
+<input id="search" placeholder="পণ্যের নাম লিখে খুঁজুন...">
 </section>
 
 <h2 class="section" id="categories">পণ্যের বিভাগ</h2>
-<div class="categories">
-<button onclick="showCategory('সব')">সব পণ্য</button>
-<button onclick="showCategory('কৃষি')">🌾 কৃষিপণ্য</button>
-<button onclick="showCategory('দুধ')">🥛 দুধ ও ডিম</button>
-<button onclick="showCategory('মাছ')">🐟 মাছ</button>
-<button onclick="showCategory('গবাদি')">🐄 গবাদিপশু</button>
-<button onclick="showCategory('হাঁস-মুরগি')">🐔 হাঁস-মুরগি</button>
-</div>
+<div class="categories" id="categoryList"></div>
 
 <h2 class="section" id="products">আজকের পণ্য</h2>
-<div class="products" id="productList">
-
-<div class="product" data-category="কৃষি">
-<div class="emoji">🥬</div>
-<h3>তাজা শাকসবজি</h3>
-<p class="price">দাম বিক্রেতার সাথে কথা বলে</p>
-<button onclick="order('তাজা শাকসবজি')">অর্ডার করুন</button>
-</div>
-
-<div class="product" data-category="কৃষি">
-<div class="emoji">🌾</div>
-<h3>ধান ও চাল</h3>
-<p class="price">দাম বিক্রেতার সাথে কথা বলে</p>
-<button onclick="order('ধান ও চাল')">অর্ডার করুন</button>
-</div>
-
-<div class="product" data-category="দুধ">
-<div class="emoji">🥛</div>
-<h3>খাঁটি গরুর দুধ</h3>
-<p class="price">দাম বিক্রেতার সাথে কথা বলে</p>
-<button onclick="order('গরুর দুধ')">অর্ডার করুন</button>
-</div>
-
-<div class="product" data-category="মাছ">
-<div class="emoji">🐟</div>
-<h3>দেশি মাছ</h3>
-<p class="price">দাম বিক্রেতার সাথে কথা বলে</p>
-<button onclick="order('দেশি মাছ')">অর্ডার করুন</button>
-</div>
-
-<div class="product" data-category="গবাদি">
-<div class="emoji">🐄</div>
-<h3>গরু ও ছাগল</h3>
-<p class="price">দাম বিক্রেতার সাথে কথা বলে</p>
-<button onclick="order('গরু ও ছাগল')">অর্ডার করুন</button>
-</div>
-
-<div class="product" data-category="হাঁস-মুরগি">
-<div class="emoji">🐓</div>
-<h3>হাঁস ও মুরগি</h3>
-<p class="price">দাম বিক্রেতার সাথে কথা বলে</p>
-<button onclick="order('হাঁস ও মুরগি')">অর্ডার করুন</button>
-</div>
-
-</div>
+<div class="products" id="productList">পণ্য লোড হচ্ছে...</div>
 
 <section class="info">
-<h2>📍 আমাদের বাজারের এলাকা</h2>
-<p>সিংগাইর উপজেলার সব ইউনিয়ন ও গ্রামের ক্রেতা-বিক্রেতাদের জন্য।</p>
-<p>কৃষক থেকে ক্রেতা – সরাসরি সংযোগ।</p>
+<h2>📍 আমাদের বাজার</h2>
+<p>সিংগাইর উপজেলা, মানিকগঞ্জ</p>
+<p>সিংগাইরের সব ইউনিয়ন ও গ্রামের জন্য</p>
 </section>
 
-<section class="info" id="contact">
-<h2>যোগাযোগ</h2>
-<p>গ্রাম্য হাট – Grammo Hat</p>
-<p>সিংগাইর, মানিকগঞ্জ, বাংলাদেশ</p>
-</section>
+<div class="panel hidden" id="loginBox">
+<h2>অ্যাডমিন লগইন</h2>
+<form id="loginForm">
+<input id="email" type="email" placeholder="তোমার ইমেইল" required>
+<input id="password" type="password" placeholder="পাসওয়ার্ড" required>
+<button class="btn">লগইন</button>
+</form>
+<p id="loginMessage"></p>
+</div>
+
+<div class="panel hidden" id="adminPanel">
+<h2>⚙️ গ্রাম্য হাট নিয়ন্ত্রণ</h2>
+<button class="btn" onclick="logout()">লগআউট</button>
+
+<h3>WhatsApp নম্বর সেট করো</h3>
+<form id="whatsappForm">
+<input id="whatsapp" placeholder="বাংলাদেশি WhatsApp নম্বর">
+<button class="btn">নম্বর সংরক্ষণ</button>
+</form>
+
+<hr>
+<h3 id="formTitle">নতুন পণ্য যোগ করো</h3>
+
+<form id="productForm">
+<input id="pname" placeholder="পণ্যের নাম" required>
+<textarea id="description" placeholder="পণ্যের বিবরণ"></textarea>
+
+<label>পণ্যের বিভাগ</label>
+<select id="pcategory" required></select>
+
+<input id="price" type="number" min="0" step="0.01" placeholder="দাম (টাকা)" required>
+<input id="unit" value="কেজি" placeholder="একক যেমন কেজি/লিটার/টি">
+<input id="stock" type="number" min="0" value="1" placeholder="পরিমাণ">
+
+<label>পণ্যের ছবি আপলোড</label>
+<input id="image" type="file" accept="image/jpeg,image/png,image/webp">
+<img id="preview" style="width:100%;max-height:180px;object-fit:contain;display:none">
+
+<button class="btn" id="saveButton">পণ্য প্রকাশ করো</button>
+<button type="button" class="btn" onclick="resetForm()">বাতিল</button>
+</form>
+
+<h3>তোমার যোগ করা পণ্য</h3>
+<div id="adminProducts"></div>
+</div>
 
 <footer>
-<p>© 2026 Grammo Hat</p>
+<p>© 2026 গ্রাম্য হাট</p>
 <p>আমাদের গ্রাম, আমাদের বাজার ❤️</p>
 </footer>
 
 <script>
-function order(name){
-alert("আপনি "+name+" অর্ডার করতে আগ্রহী। বিক্রেতার যোগাযোগ ব্যবস্থা শিগগিরই যুক্ত হবে।");
+const SB_URL="https://xoqbseqykwiiecyfxdmf.supabase.co";
+const SB_KEY="sb_publishable_OeZhqmP4TQK0BQwVZjCnRA_se06v9Kp";
+const db=window.supabase.createClient(SB_URL,SB_KEY);
+
+let categories=[];
+let products=[];
+let whatsappNumber="";
+let seller=null;
+let currentUser=null;
+let editingProduct=null;
+let activeCategory="সব";
+
+const el=id=>document.getElementById(id);
+
+function safe(s){
+ return String(s??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ })[c]);
 }
-function showCategory(category){
-document.querySelectorAll('.product').forEach(p=>{
-p.style.display=(category==='সব'||p.dataset.category===category)?'block':'none';
+
+async function loadCategories(){
+ const {data,error}=await db.from("categories")
+ .select("id,name,slug").eq("is_active",true).order("sort_order");
+ if(error)throw error;
+ categories=data||[];
+
+ el("categoryList").innerHTML=
+ '<button data-cat="সব">সব পণ্য</button>'+
+ categories.map(c=>`<button data-cat="${c.id}">${safe(c.name)}</button>`).join("");
+
+ el("pcategory").innerHTML=categories.map(c=>
+ `<option value="${c.id}">${safe(c.name)}</option>`).join("");
+}
+
+async function loadProducts(){
+ const {data,error}=await db.from("products")
+ .select("id,name,description,price,unit,stock,image_url,category_id,created_at")
+ .eq("status","active").order("created_at",{ascending:false});
+ if(error)throw error;
+ products=data||[];
+ renderProducts();
+}
+
+function renderProducts(){
+ const term=el("search").value.toLowerCase();
+ const list=products.filter(p=>{
+ const categoryOK=activeCategory==="সব"||p.category_id===activeCategory;
+ const searchOK=(p.name+" "+(p.description||"")).toLowerCase().includes(term);
+ return categoryOK&&searchOK;
+ });
+
+ el("productList").innerHTML=list.length?list.map(p=>{
+ const cat=categories.find(c=>c.id===p.category_id);
+ return `<div class="product">
+ ${p.image_url?
+ `<img src="${safe(p.image_url)}" alt="${safe(p.name)}" loading="lazy">`:
+ `<div class="placeholder">🧺</div>`}
+ <h3>${safe(p.name)}</h3>
+ <small>${safe(cat?.name||"পণ্য")}</small>
+ <p>${safe(p.description||"")}</p>
+ <p class="price">৳${Number(p.price).toLocaleString("bn-BD")} / ${safe(p.unit)}</p>
+ <p>${p.stock>0?"স্টক আছে":"স্টক নেই"}</p>
+ <button class="btn" data-order="${p.id}" ${p.stock<=0?"disabled":""}>WhatsApp-এ অর্ডার</button>
+ </div>`;
+ }).join(""):"<p>কোনো পণ্য পাওয়া যায়নি।</p>";
+}
+
+el("categoryList").addEventListener("click",e=>{
+ if(e.target.dataset.cat){
+ activeCategory=e.target.dataset.cat;
+ renderProducts();
+ }
 });
-}
-function filterProducts(){
-let value=document.getElementById('search').value.toLowerCase();
-document.querySelectorAll('.product').forEach(p=>{
-p.style.display=p.innerText.toLowerCase().includes(value)?'block':'none';
+
+el("search").addEventListener("input",renderProducts);
+
+el("productList").addEventListener("click",e=>{
+ const id=e.target.dataset.order;
+ if(!id)return;
+ const p=products.find(x=>x.id===id);
+ if(!p)return;
+ if(!whatsappNumber){
+ alert("যোগাযোগ নম্বর এখনো যোগ করা হয়নি।");
+ return;
+ }
+ let phone=whatsappNumber.replace(/\D/g,"");
+ if(phone.startsWith("0"))phone="88"+phone;
+ const msg=`আসসালামু আলাইকুম। গ্রাম্য হাটে ${p.name} পণ্যটি অর্ডার করতে চাই। দাম: ${p.price} টাকা।`;
+ window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(msg),"_blank");
 });
+
+async function loadSettings(){
+ const {data,error}=await db.from("marketplace_settings")
+ .select("whatsapp_number").eq("id",1).single();
+ if(error)throw error;
+ whatsappNumber=data?.whatsapp_number||"";
+ el("whatsapp").value=whatsappNumber;
 }
+
+function toggleAdmin(){
+ if(currentUser){
+ el("adminPanel").classList.toggle("hidden");
+ }else{
+ el("loginBox").classList.toggle("hidden");
+ }
+}
+
+el("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ el("loginMessage").textContent="লগইন হচ্ছে...";
+ const {data,error}=await db.auth.signInWithPassword({
+ email:el("email").value.trim(),
+ password:el("password").value
+ });
+ if(error){
+ el("loginMessage").textContent="লগইন হয়নি: "+error.message;
+ return;
+ }
+ await showAdmin(data.user);
+});
+
+async function showAdmin(user){
+ currentUser=user;
+ const {data,error}=await db.from("sellers")
+ .select("id").eq("user_id",user.id).maybeSingle();
+
+ if(error||!data){
+ el("loginMessage").textContent="এই অ্যাকাউন্টে অ্যাডমিন অনুমতি পাওয়া যায়নি।";
+ await db.auth.signOut();
+ currentUser=null;
+ return;
+ }
+ seller=data;
+ el("loginBox").classList.add("hidden");
+ el("adminPanel").classList.remove("hidden");
+ await loadSettings();
+ await loadAdminProducts();
+}
+
+async function logout(){
+ await db.auth.signOut();
+ currentUser=null;
+ seller=null;
+ el("adminPanel").classList.add("hidden");
+ el("loginBox").classList.add("hidden");
+}
+
+el("whatsappForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const number=el("whatsapp").value.trim();
+ const {error}=await db.from("marketplace_settings")
+ .update({whatsapp_number:number}).eq("id",1);
+ if(error){alert("নম্বর সংরক্ষণ হয়নি: "+error.message);return;}
+ whatsappNumber=number;
+ alert("WhatsApp নম্বর সংরক্ষিত হয়েছে।");
+});
+
+el("image").addEventListener("change",()=>{
+ const file=el("image").files[0];
+ if(!file)return;
+ if(file.size>5*1024*1024){
+ alert("ছবির সাইজ ৫ MB-এর কম হতে হবে।");
+ el("image").value="";
+ return;
+ }
+ el("preview").src=URL.createObjectURL(file);
+ el("preview").style.display="block";
+});
+
+el("productForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!seller||!currentUser)return;
+
+ const button=el("saveButton");
+ button.disabled=true;
+ button.textContent="সংরক্ষণ হচ্ছে...";
+
+ try{
+ const file=el("image").files[0];
+ let image_url=editingProduct?.image_url||null;
+
+ if(file){
+ const ext=file.name.split(".").pop().toLowerCase();
+ const path=currentUser.id+"/"+Date.now()+"."+ext;
+ const {error:uploadError}=await db.storage.from("product-images")
+ .upload(path,file,{contentType:file.type,upsert:false});
+ if(uploadError)throw uploadError;
+
+ image_url=db.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+ }
+
+ if(!image_url)throw new Error("পণ্যের ছবি নির্বাচন করো।");
+
+ const item={
+ seller_id:seller.id,
+ category_id:el("pcategory").value,
+ name:el("pname").value.trim(),
+ description:el("description").value.trim(),
+ price:Number(el("price").value),
+ unit:el("unit").value.trim()||"টি",
+ stock:Number(el("stock").value),
+ image_url,
+ status:"active"
+ };
+
+ if(editingProduct){
+ const {error}=await db.from("products").update(item).eq("id",editingProduct.id);
+ if(error)throw error;
+ alert("পণ্য আপডেট হয়েছে।");
+ }else{
+ const {error}=await db.from("products").insert(item);
+ if(error)throw error;
+ alert("নতুন পণ্য প্রকাশ হয়েছে।");
+ }
+
+ resetForm();
+ await loadProducts();
+ await loadAdminProducts();
+
+ }catch(error){
+ alert("সমস্যা হয়েছে: "+error.message);
+ }finally{
+ button.disabled=false;
+ button.textContent="পণ্য প্রকাশ করো";
+ }
+});
+
+function resetForm(){
+ editingProduct=null;
+ el("productForm").reset();
+ el("stock").value=1;
+ el("preview").style.display="none";
+ el("formTitle").textContent="নতুন পণ্য যোগ করো";
+ el("saveButton").textContent="পণ্য প্রকাশ করো";
+}
+
+async function loadAdminProducts(){
+ const {data,error}=await db.from("products")
+ .select("*").order("created_at",{ascending:false});
+ if(error)throw error;
+
+ el("adminProducts").innerHTML=(data||[]).map(p=>`
+ <div class="admin-item">
+ <b>${safe(p.name)}</b>
+ <p>৳${Number(p.price)} / ${safe(p.unit)} | ${safe(p.status)}</p>
+ <button class="btn" data-edit="${p.id}">সম্পাদনা</button>
+ <button class="btn" data-delete="${p.id}">মুছুন</button>
+ </div>`).join("")||"এখনো কোনো পণ্য যোগ করা হয়নি।";
+}
+
+el("adminProducts").addEventListener("click",async e=>{
+ const editId=e.target.dataset.edit;
+ const deleteId=e.target.dataset.delete;
+
+ if(editId){
+ const {data,error}=await db.from("products")
+ .select("*").eq("id",editId).single();
+ if(error){alert(error.message);return;}
+ editingProduct=data;
+ el("pname").value=data.name;
+ el("description").value=data.description||"";
+ el("pcategory").value=data.category_id;
+ el("price").value=data.price;
+ el("unit").value=data.unit;
+ el("stock").value=data.stock;
+ el("preview").src=data.image_url||"";
+ el("preview").style.display=data.image_url?"block":"none";
+ el("formTitle").textContent="পণ্য সম্পাদনা";
+ el("saveButton").textContent="পরিবর্তন সংরক্ষণ";
+ window.scrollTo({top:el("productForm").offsetTop,behavior:"smooth"});
+ }
+
+ if(deleteId&&confirm("এই পণ্যটি মুছে ফেলবে?")){
+ const {error}=await db.from("products").delete().eq("id",deleteId);
+ if(error){alert(error.message);return;}
+ await loadProducts();
+ await loadAdminProducts();
+ alert("পণ্য মুছে ফেলা হয়েছে।");
+ }
+});
+
+async function start(){
+ try{
+ await loadCategories();
+ await loadProducts();
+ await loadSettings();
+ const {data}=await db.auth.getSession();
+ if(data.session)await showAdmin(data.session.user);
+ }catch(error){
+ console.error(error);
+ el("productList").textContent="তথ্য লোড হয়নি। পেজটি আবার খুলে দেখো।";
+ }
+}
+start();
 </script>
-
 </body>
-
-<section class="seller-section">
-  <h2>🛍️ আপনার পণ্য বিক্রি করুন</h2>
-  <form id="sellerForm">
-    <label>বিক্রেতার নাম</label>
-    <input type="text" placeholder="আপনার নাম" required>
-
-    <label>মোবাইল নম্বর</label>
-    <input type="tel" placeholder="01XXXXXXXXX" required>
-
-    <label>পণ্যের নাম</label>
-    <input type="text" placeholder="যেমন: দেশি মুরগি" required>
-
-    <label>পণ্যের বিভাগ</label>
-    <select required>
-      <option value="">বিভাগ নির্বাচন করুন</option>
-      <option>কৃষিপণ্য</option>
-      <option>শাকসবজি</option>
-      <option>গরু ও মহিষ</option>
-      <option>ছাগল ও ভেড়া</option>
-      <option>হাঁস-মুরগি</option>
-      <option>মাছ</option>
-      <option>দুধ ও ডিম</option>
-      <option>অন্যান্য</option>
-    </select>
-
-    <label>দাম (টাকা)</label>
-    <input type="number" placeholder="পণ্যের দাম" required>
-
-    <label>বিস্তারিত</label>
-    <textarea placeholder="পণ্যের বিবরণ লিখুন"></textarea>
-
-    <button type="submit">পণ্য জমা দিন</button>
-  </form>
-</section>
-
 </html>
-<section class="categories">
-  <h2>আমাদের পণ্যের বিভাগ</h2>
-  <div class="category-list">
-    <div>🌾 কৃষিপণ্য</div>
-    <div>🥬 শাকসবজি</div>
-    <div>🐄 গরু ও মহিষ</div>
-    <div>🐐 ছাগল ও ভেড়া</div>
-    <div>🐓 হাঁস-মুরগি</div>
-    <div>🥚 ডিম</div>
-    <div>🐟 মাছ</div>
-    <div>🥛 দুধ ও দুগ্ধজাত পণ্য</div>
-    <div>🍯 মধু ও ঘরোয়া খাবার</div>
-    <div>🧺 হস্তশিল্প</div>
-    <div>🌱 বীজ ও সার</div>
-  </div>
-</section>
